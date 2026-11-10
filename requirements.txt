@@ -1,0 +1,26 @@
+# pip dependencies for p3vlm, installed by scripts/setup_env.sh on top of environment.yml.
+# CUDA 12.4 / torch 2.4 builds. flash-attn and the SceneSplat CUDA extensions
+# (pointops, pointgroup_ops) are installed separately by the setup script.
+--extra-index-url https://download.pytorch.org/whl/cu124
+torch==2.4.0+cu124
+torchvision==0.19.0+cu124
+torchaudio==2.4.0+cu124
+
+--find-links https://data.pyg.org/whl/torch-2.4.0+cu124.html
+torch-scatter
+torch-sparse
+torch-cluster
+torch-geometric
+
+transformers==4.57
+tokenizers
+huggingface_hub
+sentence-transformers
+peft>=0.8.0
+timm
+safetensors
+datasets
+
+numpy-quaternion
+transforms3d
+spconv-cu124

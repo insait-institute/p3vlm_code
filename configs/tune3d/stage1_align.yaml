@@ -1,0 +1,286 @@
+# p3vlm / tune3d  --  Stage 1: alignment (5 epochs)
+#
+# Generated from the resolved config of the original tune3d stage-1 run
+# (1x H200, batch 8 x grad-accum 8 = effective batch 64, bf16).
+# Trains the bridge modules + LoRA (r=32, attention + MLP) and fine-tunes the
+# SceneSplat PT-v3 ENCODER (vision3d.backbone.tune_encoder=true, lr 2e-5);
+# the PT-v3 decoder is dropped.
+#
+# Data / weight locations: set the env vars below or edit `paths:`.
+#   SCANNET_GS_ROOT   ScanNet 3DGS scenes   (<root>/{train,val}/<scene_id>/*.npy)
+#   GSPLAN_ANNO_ROOT  GSPlan_anno checkout  (<root>/scannet/...)
+# Launch with scripts/train.sh (see README.md).
+
+paths:
+  scannet_gs: ${oc.env:SCANNET_GS_ROOT,data_root/scannet_gs}
+  anno: ${oc.env:GSPLAN_ANNO_ROOT,data_root/GSPlan_anno}
+data:
+  scan_family_base: ${paths.scannet_gs}
+  ll3da_base: ${paths.anno}/scannet/LL3DA_annotations
+  leo_base: ${paths.anno}/scannet
+  spp_anno_base: ${paths.anno}/spp
+  pretrain_data_base: ${paths.anno}/data_prep
+  max_obj_len: 90000
+  num_points: 4096
+  img_size:
+  - 224
+  - 224
+  gs_classification:
+    scannet_base: ${paths.scannet_gs}
+    anno_dir: data_prep
+    max_obj_len: 90000
+    num_points: 4096
+  gs_nr3d:
+    scannet_base: ${paths.scannet_gs}
+    anno_dir: ${paths.anno}/scannet/LL3DA_annotations/Nr3D
+    max_obj_len: 90000
+    num_points: 4096
+  gs_nr3dloc:
+    scannet_base: ${paths.scannet_gs}
+    anno_dir: ${paths.anno}/scannet/LL3DA_annotations/Nr3D
+    max_obj_len: 90000
+    num_points: 4096
+  gs_scene_cap_3dllm:
+    scannet_base: ${paths.scannet_gs}
+    anno_dir: ${paths.anno}/scannet/LL3DA_annotations/3D_LLM
+    max_obj_len: 90000
+    num_points: 4096
+  gs_plan_3dllm:
+    scannet_base: ${paths.scannet_gs}
+    anno_dir: ${paths.anno}/scannet/LL3DA_annotations/3D_LLM
+    max_obj_len: 90000
+    num_points: 4096
+  gs_dialog_3dllm:
+    scannet_base: ${paths.scannet_gs}
+    anno_dir: ${paths.anno}/scannet/LL3DA_annotations/3D_LLM
+    max_obj_len: 90000
+    num_points: 4096
+  gs_scan2cap:
+    scannet_base: ${paths.scannet_gs}
+    anno_dir: ${paths.anno}/scannet/Scan2Cap
+    max_obj_len: 90000
+    num_points: 4096
+    pc_type: gt
+    iou_thres: 0.5
+    corpus: ${paths.anno}/scannet/Scan2Cap/scanrefer_corpus.json
+  gs_scan2caploc:
+    scannet_base: ${paths.scannet_gs}
+    anno_dir: ${paths.anno}/scannet/Scan2Cap
+    max_obj_len: 90000
+    num_points: 4096
+    pc_type: gt
+    iou_thres: 0.5
+    corpus: ${paths.anno}/scannet/Scan2Cap/scanrefer_corpus.json
+  gs_scanqa:
+    scannet_base: ${paths.scannet_gs}
+    anno_dir: ${paths.anno}/scannet/ScanQA_Leo
+    max_obj_len: 90000
+    num_points: 4096
+    pc_type: gt
+  gs_sqa3d:
+    scannet_base: ${paths.scannet_gs}
+    anno_dir: ${paths.anno}/scannet/SQa3D_Leo
+    max_obj_len: 90000
+    num_points: 4096
+    pc_type: gt
+  prompt_point: surface
+task:
+  training:
+    epochs: 5
+  leomix:
+    mode:
+    - train
+    dataset: GSMix
+    mix:
+    - gs_scan2cap
+    - gs_nr3d
+    - gs_classification
+    - gs_scan2caploc
+    - gs_nr3dloc
+    ratio: 1.0
+    dataset_wrapper: GSObjPadDatasetWrapper
+    dataset_wrapper_args:
+      max_obj_len: 90000
+    train_dataloader_args:
+      batchsize: 8
+      num_workers: 4
+    eval_dataloader_args:
+      batchsize: 8
+      num_workers: 4
+  gs_scan2cap:
+    mode:
+    - val
+    - test
+    dataset: GSScan2Cap
+    dataset_wrapper: GSObjPadDatasetWrapper
+    dataset_wrapper_args:
+      max_obj_len: 90000
+    eval_dataloader_args:
+      batchsize: 8
+      num_workers: 4
+    evaluator: CaptionEvaluator
+  gs_nr3d:
+    mode:
+    - val
+    - test
+    dataset: GSNr3D
+    dataset_wrapper: GSObjPadDatasetWrapper
+    dataset_wrapper_args:
+      max_obj_len: 90000
+    eval_dataloader_args:
+      batchsize: 8
+      num_workers: 4
+    evaluator: CaptionEvaluator
+  gs_classification:
+    mode:
+    - val
+    - test
+    dataset: GSClassificationScanNet
+    dataset_wrapper: GSObjPadDatasetWrapper
+    dataset_wrapper_args:
+      max_obj_len: 90000
+    eval_dataloader_args:
+      batchsize: 8
+      num_workers: 4
+    evaluator: ClassificationEvaluator
+llm:
+  name: Qwen3-VL-4B-Instruct
+  cfg_path: weights/Qwen3-VL-4B-Instruct
+  truncation_side: right
+  max_context_len: 2048
+  max_out_len: 1024
+  lora:
+    flag: true
+    rank: 32
+    alpha: 64
+    use_rslora: false
+    target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+    dropout: 0.05
+vision3d:
+  backbone:
+    net:
+      _target_: SceneSplat
+    path: weights/scenesplat/model.pth
+    config_path: configs/scenesplat_inference.py
+    freeze: true
+    drop_decoder: true
+    tune_encoder: true
+    flavor: SceneSplat
+  name: GS_SceneSplat_Wrapper_Deepstack
+  hidden_dim: 256
+  use_spatial_attn: false
+  use_embodied_token: true
+  fourier_size: 84
+  sparsify_indices: []
+  sparsify_dims: []
+  scene_feat_dim: 256
+  final_layer_idx: -1
+  reverse_layers: false
+  use_pos_mlp: false
+  pos_coord_norm: true
+  concat_pos: true
+  concat_layers: true
+  num_vis_tokens: stupid
+  num_region_tokens: 4
+  attn_filtering: true
+  use_infonce_loss: true
+  regions_tokens_separate: true
+  baseline: false
+  gaussianvlm_settings: false
+  no_vis: false
+  infonce_coeff:
+  - 0.01
+  - 1.0
+  - 1.0
+  infonce_const:
+  - 0
+  - 0
+  - 0
+  pool_on_coords: true
+  use_fourier: true
+  infonce_needed: true
+  deepstack: true
+  qwen35: false
+  qwenllm: true
+  spatialattn: true
+  pretrain: false
+  dims_fine_to_coarse:
+  - 192
+  - 384
+  - 512
+name: p3vlm
+note: tune3d_stage1_align
+rng_seed: 42
+num_gpu: 1
+mode: train
+naming_keywords:
+- note
+base_dir: training_results/
+exp_dir: ''
+pretrained_ckpt_path: ''
+structured_answers: false
+logger:
+  name: wandb
+  entity: ${oc.env:WANDB_ENTITY,null}
+json_structure: false
+dataset_wrapper_args:
+  max_obj_len: 90000
+dataloader:
+  train:
+    batchsize: 8
+    num_workers: 4
+  eval:
+    batchsize: 8
+    num_workers: 4
+pretrain: true
+pretrain_lang: true
+trainer: LeoTrainer
+training:
+  epochs: 5
+  gradient_accumulation_steps: 8
+  grad_norm: 5.0
+  optim:
+    name: AdamW
+    args:
+      lr: 0.0005
+      betas:
+      - 0.9
+      - 0.999
+      weight_decay: 0.05
+    param_groups:
+    - name: encoder3d
+      match:
+      - scene_transformer
+      lr: 2.0e-05
+    - name: lora
+      match:
+      - lora_
+      lr: 0.00015
+      weight_decay: 0.0
+  schedule:
+    name: linear_warmup_cosine_decay
+    args:
+      warmup_steps: 500
+  checkpoint_total_limit: 2
+eval:
+  num_batch_val: 50
+  val_interval: 1
+clip_txt_guidance:
+  flag: false
+  clip_out_dim: 1024
+probe:
+  sources:
+  - 3rscan
+  scene_ids:
+  - 0cac75d0-8d6f-2d13-8c26-d771a31c3f50
+  situations: ''
+  instructions:
+  - Describe this scene.
+  save_obj_tokens: true

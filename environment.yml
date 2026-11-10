@@ -1,0 +1,51 @@
+# Conda-level dependencies for p3vlm.
+# Do not use this file alone: run `bash scripts/setup_env.sh`, which creates the env
+# from this file and then installs requirements.txt (torch cu124, transformers, spconv, ...),
+# flash-attn and the CUDA extensions (pointops, pointgroup_ops).
+name: p3vlm
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.10
+  - pip
+  - setuptools
+  - wheel
+  - ninja
+  # training utils
+  - accelerate
+  - einops
+  - fvcore
+  - submitit
+  - omegaconf
+  - hydra-core
+  - tqdm
+  - wandb
+  # numerics / data
+  - numpy
+  - scipy
+  - pandas
+  - scikit-learn
+  - h5py
+  - nltk
+  - regex
+  - sentencepiece
+  - evaluate
+  - shapely
+  - open3d
+  - trimesh
+  - plyfile
+  - opencv
+  - easydict
+  - pyyaml
+  - jsonschema
+  - requests
+  - protobuf
+  - pillow
+  - addict
+  - termcolor
+  - ftfy
+  - jsonlines
+  # SceneSplat / pointcept build + config deps
+  - yapf
+  - bioconda::google-sparsehash
