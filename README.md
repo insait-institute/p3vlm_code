@@ -5,10 +5,7 @@ Point Transformer V3 backbone encodes every gaussian of a ScanNet scene; a 3D–
 those features into scene tokens for **Qwen3-VL-4B-Instruct**, which answers questions, captions the
 scene, and describes or classifies the object at a 3D point.
 
-This repository contains the **tune3d** configuration: the SceneSplat **encoder is fine-tuned**
-together with the bridge and LoRA adapters (the PT-v3 decoder is not used and is dropped).
 
-![architecture](assets/architecture.png)
 
 | Component | Setting |
 |---|---|
