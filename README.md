@@ -78,11 +78,11 @@ bash scripts/download_data.sh         # weights + annotations + ScanNet scenes
 | What | Source | Default location |
 |---|---|---|
 | Qwen3-VL-4B-Instruct | [`Qwen/Qwen3-VL-4B-Instruct`](https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct) | `weights/Qwen3-VL-4B-Instruct/` |
-| SceneSplat PT-v3 backbone | [`amhalacheva/p3vlm`](https://huggingface.co/amhalacheva/p3vlm) `scenesplat/model.pth` | `weights/scenesplat/model.pth` |
-| Annotations (ScanRefer, Nr3D, ScanQA, SQA3D, 3D-LLM) | [`amhalacheva/GSPlan_anno`](https://huggingface.co/datasets/amhalacheva/GSPlan_anno) | `data_root/GSPlan_anno/` (`$GSPLAN_ANNO_ROOT`) |
+| SceneSplat PT-v3 backbone | [`INSAIT-Institute/p3_vlm`](https://huggingface.co/INSAIT-Institute/p3_vlm) `scenesplat/model.pth` | `weights/scenesplat/model.pth` |
+| Annotations (ScanRefer, Nr3D, ScanQA, SQA3D, 3D-LLM) | [`INSAIT-Institute/p3_vlm`](https://huggingface.co/INSAIT-Institute/p3_vlm) | `data_root/GSPlan_anno/` (`$GSPLAN_ANNO_ROOT`) |
 | ScanNet 3DGS scenes (train + val) | [`GaussianWorld/scannet_default_fixed_xyz_3dgs_preprocessed_wo_feat`](https://huggingface.co/datasets/GaussianWorld/scannet_default_fixed_xyz_3dgs_preprocessed_wo_feat) (gated: accept the terms on the dataset page first) | `data_root/scannet_gs/` (`$SCANNET_GS_ROOT`) |
 | Object-classification annotations | this repository | `data_prep/` |
-| Trained tune3d checkpoints (optional) | [`amhalacheva/p3vlm`](https://huggingface.co/amhalacheva/p3vlm) | `weights/p3vlm/` (`bash scripts/download_data.sh ckpt`) |
+| Trained checkpoints (optional) | [`INSAIT-Institute/p3_vlm`](https://huggingface.co/INSAIT-Institute/p3_vlm) | `weights/p3vlm/` (`bash scripts/download_data.sh ckpt`) |
 
 Single parts can be fetched with `bash scripts/download_data.sh {weights|anno|scannet|ckpt}`.
 To keep the data elsewhere, set the two environment variables before downloading and training:
