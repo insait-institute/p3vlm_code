@@ -155,24 +155,6 @@ the metrics are printed in the log (`training_results/logs/`).
 The sentence-similarity metric downloads `sentence-transformers/all-MiniLM-L6-v2` into
 `./all-MiniLM-L6-v2` on first use.
 
-## Inference
-
-`inference.py` loads one scene with the same code as the training data pipeline, builds the prompt
-with the training templates, and prints the model's answer. Points are world coordinates in metres.
-
-```bash
-source scripts/activate_env.sh
-CKPT=training_results/p3vlm_tune3d_stage2_posttrain/best.pth
-
-python inference.py --ckpt $CKPT --scene scene0011_00 --task qa --question "What color is the chair in the kitchen?"
-python inference.py --ckpt $CKPT --scene scene0011_00 --task describe --point 1.2 3.4 0.8   # "<class>, <caption>"
-python inference.py --ckpt $CKPT --scene scene0011_00 --task classify --point 1.2 3.4 0.8
-python inference.py --ckpt $CKPT --scene scene0011_00 --task scene_caption
-python inference.py --ckpt $CKPT --scene scene0011_00 --task custom --prompt "How many chairs are in the room?"
-```
-
-Use `--config` if the checkpoint was trained with a different config and `--scannet-root` to read
-scenes from another location.
 
 ## Configuration
 
