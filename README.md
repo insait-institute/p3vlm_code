@@ -50,7 +50,7 @@ newer compilers; tested with 10.5), and `micromamba` or `conda`. The reference r
 NVIDIA H200 (141 GB).
 
 ```bash
-git clone https://github.com/amhalacheva/p3vlm.git && cd p3vlm
+git clone https://github.com/insait-institute/p3vlm_code.git && cd p3vlm_code
 
 # creates the `p3vlm` env: environment.yml + requirements.txt + flash-attn + pointops/pointgroup_ops
 CUDA_HOME=/path/to/cuda-12.4 TORCH_CUDA_ARCH_LIST=9.0 bash scripts/setup_env.sh
